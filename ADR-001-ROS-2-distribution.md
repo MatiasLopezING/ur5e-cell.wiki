@@ -1,5 +1,7 @@
 # ADR-001 — ROS 2 Jazzy on Ubuntu 24.04, with Gazebo Harmonic
 
+> [Versión en castellano](ADR-001-ROS-2-distribution-ES)
+
 **Status:** accepted, 2026-12-23
 
 ## Context

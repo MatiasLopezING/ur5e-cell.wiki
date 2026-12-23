@@ -1,5 +1,7 @@
 # ADR-003 — Three interchangeable backends behind `ros2_control`
 
+> [Versión en castellano](ADR-003-Simulation-backends-ES)
+
 **Status:** accepted, 2026-12-23
 
 ## Context

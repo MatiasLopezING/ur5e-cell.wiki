@@ -1,5 +1,7 @@
 # Glossary
 
+> [Versión en castellano](Glossary-ES)
+
 Defined once, used consistently everywhere in this repository.
 
 | Term | Meaning |

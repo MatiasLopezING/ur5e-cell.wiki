@@ -1,5 +1,7 @@
 # ADR-004 — The task sequence imports nothing from ROS
 
+> [Versión en castellano](ADR-004-Task-logic-without-ROS-ES)
+
 **Status:** accepted, 2026-12-23
 
 ## Context

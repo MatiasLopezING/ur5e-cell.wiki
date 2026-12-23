@@ -1,5 +1,7 @@
 # ADR-002 — The UR5e as the reference robot
 
+> [Versión en castellano](ADR-002-Reference-robot-ES)
+
 **Status:** accepted, 2026-12-23
 
 ## Context
