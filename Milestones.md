@@ -11,7 +11,7 @@ RViz shows a UR5e with its six joints and the sliders move it.
 
 **Done when:** the model renders and CI is green.
 
-## 2 — The robot has physics · next
+## 2 — The robot has physics · done
 
 `ros2 launch cell_bringup sim_gazebo.launch.py`
 
@@ -21,7 +21,7 @@ Gazebo with the UR5e under `ros2_control`.
 active, `ros2 control list_hardware_interfaces` lists six joints, and the arm
 falls under gravity when the controllers are stopped.
 
-## 3 — Planning
+## 3 — Planning · next
 
 MoveIt 2 planning and executing a motion with an obstacle in the scene.
 

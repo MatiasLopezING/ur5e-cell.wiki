@@ -11,8 +11,8 @@ This wiki holds the reasoning. The [repository](../) holds the code.
 | Milestone | State |
 |---|---|
 | 1 — UR5e model loading in RViz | done |
-| 2 — UR5e in Gazebo under `ros2_control` | next |
-| 3 — MoveIt 2 planning around an obstacle | |
+| 2 — UR5e in Gazebo under `ros2_control` | done |
+| 3 — MoveIt 2 planning around an obstacle | next |
 | 4 — Task layer executing a full pick and place | |
 | 5 — URSim backend: the same app against the UR controller | |
 | 6 — Camera, and the object located instead of hard-coded | |
