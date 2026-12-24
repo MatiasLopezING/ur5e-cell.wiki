@@ -21,7 +21,7 @@ Gazebo with the UR5e under `ros2_control`.
 active, `ros2 control list_hardware_interfaces` lists six joints, and the arm
 falls under gravity when the controllers are stopped.
 
-## 3 — Planning · next
+## 3 — Planning · done
 
 MoveIt 2 planning and executing a motion with an obstacle in the scene.
 
