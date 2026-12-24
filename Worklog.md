@@ -2,6 +2,34 @@
 
 Newest first. One entry per session: what moved, what broke, what was decided.
 
+## 2026-12-23, night — Milestone 3 started: MoveIt plans and executes
+
+MoveIt 2 brought up against the Gazebo simulation with `ur_sim_moveit.launch.py`.
+Plan and execute works end to end: OMPL plans with RRTConnect in about 50 ms, the
+trajectory goes out as `FollowJointTrajectory`, `scaled_joint_trajectory_controller`
+executes it, and Gazebo simulates the result. Live collision checking shows in
+RViz, with the allowed collision matrix from the SRDF keeping adjacent links from
+reporting false positives.
+
+**`ur_robot_driver` was missing.** The `ur` metapackage does not pull it in, and
+`ur_sim_moveit.launch.py` needs it. Added to the Dockerfile. Worth noting that
+`cell_bringup/package.xml` already declared the dependency correctly: what drifted
+was the hand-written apt list in the Dockerfile. Replacing that list with
+`rosdep install --from-paths src` would make this class of error impossible.
+
+CI did not catch it, and could not: the pipeline builds and runs unit tests but
+never launches the system, so a package missing only at runtime goes unnoticed.
+That is exactly what the integration tests of milestone 4 are for.
+
+**`Execute` pressed separately from `Plan` aborts** with *start point deviates
+from current robot state more than 0.01*. The arm settles slightly under gravity
+between the two clicks, which invalidates the plan's start state. `Plan & Execute`
+closes the window; `trajectory_execution.allowed_start_tolerance` loosens the
+check. Not an issue from code, where `MoveGroupInterface` does both in one call.
+
+**Next:** wrap the bring-up in `cell_bringup/launch/moveit.launch.py`, then
+publish a collision object to the planning scene from code.
+
 ## 2026-12-23, later — Repository published, milestone 2
 
 Repository and wiki published. CI passed on its first run in 5m 21s: the image
