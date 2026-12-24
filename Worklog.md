@@ -2,6 +2,36 @@
 
 Newest first. One entry per session: what moved, what broke, what was decided.
 
+## 2026-12-24 — Milestone 3, and the course catches a bug
+
+Obstacles in the planning scene, through the `/apply_planning_scene` service
+rather than the topic, which drops the object when `move_group` has not
+subscribed yet. 44 tests green across the three packages.
+
+Then read the course transparencies against the project. Measuring the UR5e
+Jacobian showed that the configuration `gz_ros2_control` boots the arm into is a
+wrist singularity: `wrist_2` is axis 5, it starts at zero, and that aligns axes
+4 and 6 exactly as class 15 describes. Nothing is wrong while the trajectory
+controller only tracks joint positions, but the `APPROACH` and `DESCEND` steps
+of the task are Cartesian and go through the inverse Jacobian.
+
+Added `cell_kinematics` in C++ to measure it. Its maths depends on nothing but
+the standard library, and its expected values are cross-checked against Peter
+Corke's Robotics Toolbox driven with the same DH table; the two agree to 5e-10.
+[ADR-005](ADR-005-Home-pose) records the home pose the cell uses instead, chosen
+by sweeping the tool-down region of the workspace for the highest manipulability.
+
+Confirmed on the running simulation. At the boot configuration the node reports
+a manipulability of 0.00000 and a condition number of 2.1e11; after a planned
+move, 0.02050 and 14.2. That second pose clears the 0.02 threshold by 2.5%,
+which is worth remembering: MoveIt found a valid solution on the elbow-down
+branch that is barely usable. Whether 0.02 is the right floor is a question for
+milestone 4, once the full cycle gives a distribution to look at.
+
+The theory-to-code mapping is on the [Theory map](Theory-map) page.
+
+**Next:** milestone 4, the task driving the arm, homing first.
+
 ## 2026-12-23, night — Milestone 3 started: MoveIt plans and executes
 
 MoveIt 2 brought up against the Gazebo simulation with `ur_sim_moveit.launch.py`.

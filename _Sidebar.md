@@ -6,6 +6,7 @@
 - [Development environment](Development-environment)
 - [Worklog](Worklog)
 - [Glossary](Glossary)
+- [Theory map](Theory-map)
 
 **Decisions**
 
@@ -13,6 +14,7 @@
 - [ADR-002 Reference robot](ADR-002-Reference-robot)
 - [ADR-003 Simulation backends](ADR-003-Simulation-backends)
 - [ADR-004 Task logic without ROS](ADR-004-Task-logic-without-ROS)
+- [ADR-005 Home pose](ADR-005-Home-pose)
 
 ---
 
@@ -20,7 +22,9 @@
 
 - [Arquitectura](Architecture-ES)
 - [Glosario](Glossary-ES)
+- [Mapa de la teoría](Mapa-de-la-teoria)
 - [ADR-001 Distribución de ROS 2](ADR-001-ROS-2-distribution-ES)
 - [ADR-002 Robot de referencia](ADR-002-Reference-robot-ES)
 - [ADR-003 Backends de simulación](ADR-003-Simulation-backends-ES)
 - [ADR-004 Lógica de tarea sin ROS](ADR-004-Task-logic-without-ROS-ES)
+- [ADR-005 Pose de home](ADR-005-Home-pose-ES)
