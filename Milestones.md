@@ -28,7 +28,7 @@ MoveIt 2 planning and executing a motion with an obstacle in the scene.
 **Done when:** a plan around a box succeeds, and an unreachable target is
 rejected with a reason rather than silently clamped.
 
-## 4 — The task · next
+## 4 — The task · in progress
 
 The pick-and-place sequence driving the arm end to end, with the object pose
 hard-coded for now.
