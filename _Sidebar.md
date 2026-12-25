@@ -8,6 +8,7 @@
 - [Glossary](Glossary)
 - [Theory map](Theory-map)
 - [Course audit](Course-audit)
+- [Project audit](Project-audit)
 
 **Decisions**
 
@@ -29,6 +30,7 @@
 - [Glosario](Glossary-ES)
 - [Mapa de la teoría](Mapa-de-la-teoria)
 - [Auditoría contra la cátedra](Course-audit-ES)
+- [Auditoría del proyecto](Project-audit-ES)
 - [ADR-001 Distribución de ROS 2](ADR-001-ROS-2-distribution-ES)
 - [ADR-002 Robot de referencia](ADR-002-Reference-robot-ES)
 - [ADR-003 Backends de simulación](ADR-003-Simulation-backends-ES)

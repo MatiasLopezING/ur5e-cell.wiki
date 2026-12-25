@@ -23,6 +23,30 @@ Esa propiedad **es** el producto: es lo que permite probar la misma aplicación
 en tres lugares, y es cómo está estructurado el software de un robot industrial
 de verdad.
 
+## Qué tipo de arquitectura es esta
+
+La clase 6 de la materia ordena las arquitecturas de control según cómo se
+relacionan las tres primitivas, SENSE, PLAN y ACT. Una arquitectura jerárquica
+las corre en ese orden. Una reactiva corre SENSE-ACT sin ningún plan, con
+comportamientos que se disparan por estímulos y corren de forma asincrónica.
+Una híbrida pone una capa deliberativa sobre una reactiva.
+
+Esta celda es puramente jerárquica y deliberativa, bajo lo que la cátedra llama
+supuesto de mundo cerrado. La pose de la pieza se configura en vez de
+percibirse. Todo movimiento se planifica entero antes de que se ejecute
+cualquier parte de él. Nada reacciona a nada.
+
+La cátedra también nombra la debilidad de ese paradigma, que es que todo tiene
+que pasar por una planificación y por lo tanto el modelo del mundo tiene que
+estar bien para cada cambio. Esa es exactamente la exposición de esta celda. El
+único `CONTROL_FAILED` observado hasta ahora fue un síntoma de eso: una
+ejecución que se apartó de su plan, sin capa reactiva abajo que atajara el
+desvío y sin nada que hacer más que reportarlo.
+
+El hito 6 agrega percepción, que es lo que haría a esto híbrido en vez de
+jerárquico. Hasta entonces la limitación es la forma del diseño y no un defecto
+en él, y vale la pena nombrarla para que se lea como una decisión.
+
 ## Por qué `FollowJointTrajectory`
 
 Es la interfaz que hablan los drivers de ABB, UR y Fanuc, la que emite MoveIt, y
