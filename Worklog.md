@@ -2,6 +2,32 @@
 
 Newest first. One entry per session: what moved, what broke, what was decided.
 
+## 2026-12-25 — The cell homes
+
+The repository promised something the code did not do: ADR-005 chose a home pose
+by manipulability and the README said the cell goes there, while the arm kept
+starting on the wrist singularity with a node narrating it.
+
+`cell_task` now drives MoveIt through the `moveit_msgs/MoveGroup` action, one
+`JointConstraint` per joint. [ADR-006](ADR-006-Commanding-MoveIt) records why
+that rather than `moveit_py`: every interface this project talks to has been
+checked field by field against its upstream definition first, and the one piece
+that could not be checked that way is the only one that failed on its first run.
+
+From the boot configuration the worst joint sits 1.5708 rad from home, which is
+`wrist_2`'s ninety degrees exactly. The arm arrives within 0.0099 rad, against a
+goal tolerance of 0.01.
+
+**Open question for milestone 4.** Landing at the edge of the tolerance band is
+not a coincidence. Either OMPL samples the goal state inside the band rather
+than at its centre, or the position loop, which `gz_ros2_control` reports as
+proportional only with a gain of 0.1, leaves that as steady-state error. A run
+with the tolerance at 0.001 separates the two. It matters: 0.01 rad at the
+shoulder with the tool 0.6 m out is close to 6 mm at the tool, which is enough
+to miss a grasp.
+
+**Next:** the object, and the approach and descent that reach it.
+
 ## 2026-12-24 — Milestone 3, and the course catches a bug
 
 Obstacles in the planning scene, through the `/apply_planning_scene` service
