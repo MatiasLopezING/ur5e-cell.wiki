@@ -75,6 +75,21 @@ hoja de ruta, y trabaja sobre los seis ángulos articulares del brazo en vez de 
 plano de planta, pero es la misma respuesta al mismo problema: cuando el espacio
 es demasiado grande para grillarlo y no hay buena heurística, se lo muestrea.
 
+### 4. Los estados con nombre que trae el robot son singulares
+
+El SRDF de `ur_moveit_config` define dos estados de grupo con nombre. Medidos:
+
+| estado | articulaciones | Yoshikawa |
+|---|---|---|
+| `home` | `[0, -1,5707, 0, 0, 0, 0]` | 0,00000 |
+| `up` | `[0, -1,5707, 0, -1,5707, 0, 0]` | 0,00000 |
+| `test_configuration` | | 0,07559 |
+| el nuestro, ADR-005 | | 0,10321 |
+
+Los dos tienen rango deficiente. `up` es la configuración en la que arranca la
+simulación. `home` es lo obvio para pedirle a un planificador, y pedirlo cae en
+una singularidad distinta en vez de en ninguna. Sólo `test_configuration` sirve.
+
 ## Términos
 
 - **Denavit-Hartenberg** — convención de cuatro parámetros por eslabón (d, a, α,
@@ -89,8 +104,10 @@ es demasiado grande para grillarlo y no hay buena heurística, se lo muestrea.
 - **Manipulabilidad (Yoshikawa)** — √det(J Jᵀ), el volumen del elipsoide de
   velocidad. Cero exactamente en una singularidad.
 - **Número de condición** — σ_max / σ_min del Jacobiano. Cuán lejos de una esfera
-  está el elipsoide de velocidad; es la cifra que anticipa el disparo de
-  velocidades articulares.
+  está el elipsoide de velocidad. Tanto él como la medida de Yoshikawa son
+  aproximaciones escalares de algo direccional, y pueden discrepar; ver el
+  ADR-007. Cuando se conoce la dirección del movimiento, se resuelven las
+  velocidades articulares en vez de aproximar.
 - **Espacio de configuración** — el espacio de los valores articulares. Un
   planificador busca acá, no en el espacio de trabajo.
 - **Wrench** — una fuerza y un momento en un solo vector de seis componentes. Jᵀ

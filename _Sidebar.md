@@ -16,6 +16,7 @@
 - [ADR-004 Task logic without ROS](ADR-004-Task-logic-without-ROS)
 - [ADR-005 Home pose](ADR-005-Home-pose)
 - [ADR-006 Commanding MoveIt](ADR-006-Commanding-MoveIt)
+- [ADR-007 Where the workpiece goes](ADR-007-Where-the-workpiece-goes)
 
 ---
 
@@ -30,3 +31,4 @@
 - [ADR-004 Lógica de tarea sin ROS](ADR-004-Task-logic-without-ROS-ES)
 - [ADR-005 Pose de home](ADR-005-Home-pose-ES)
 - [ADR-006 Comandar MoveIt](ADR-006-Commanding-MoveIt-ES)
+- [ADR-007 Dónde va la pieza](ADR-007-Where-the-workpiece-goes-ES)

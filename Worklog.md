@@ -2,6 +2,33 @@
 
 Newest first. One entry per session: what moved, what broke, what was decided.
 
+## 2026-12-25 (later) — The workpiece, and the first Cartesian goal
+
+The approach is the first motion commanded as a pose rather than a set of joint
+angles: position and orientation constraints on `tool0`, configuration left to
+the planner. Which is the point, because the same point is reachable in
+configurations that are not equally good.
+
+[ADR-007](ADR-007-Where-the-workpiece-goes) chose where the workpiece goes by
+computing what a straight descent costs there. The two scalar measures already
+on hand disagreed -- Yoshikawa rises all the way out, the condition number turns
+back up past 0.55 m -- so neither was used. Solving `q̇ = J⁻¹ν` for a descent of
+5 cm/s settles it: 0.60 m costs 3.3 % of the fastest joint's limit, and is also
+exactly where the tool already points at home.
+
+Predicted 0.094 from the offline model; the running robot reported 0.09568, and
+a condition number of 7.7 against 7.6 predicted. Two implementations in two
+languages, agreeing to within 1.5 %.
+
+Also measured, and worth knowing: both named states in UR's own SRDF, `home` and
+`up`, are singular.
+
+**Open.** The workpiece is a planning scene object, so it exists for the planner
+and shows in RViz but not in Gazebo. The descent will look like the arm
+reaching for nothing until the object is spawned in the simulation too.
+
+**Next:** the descent, and the grasp.
+
 ## 2026-12-25 — The cell homes
 
 The repository promised something the code did not do: ADR-005 chose a home pose

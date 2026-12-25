@@ -74,6 +74,21 @@ works over the arm's six joint angles instead of a floor plan, but it is the
 same answer to the same problem — when the space is too large to grid and no
 good heuristic exists, sample it.
 
+### 4. The named states that ship with the robot are singular
+
+`ur_moveit_config`'s SRDF defines two named group states. Measured:
+
+| state | joints | Yoshikawa |
+|---|---|---|
+| `home` | `[0, -1.5707, 0, 0, 0, 0]` | 0.00000 |
+| `up` | `[0, -1.5707, 0, -1.5707, 0, 0]` | 0.00000 |
+| `test_configuration` | | 0.07559 |
+| ours, ADR-005 | | 0.10321 |
+
+Both are rank deficient. `up` is the configuration the simulation boots into.
+`home` is the obvious thing to ask a planner for, and asking for it lands on a
+different singularity rather than none. Only `test_configuration` is sound.
+
 ## Terms
 
 - **Denavit-Hartenberg** — a four-parameter-per-link convention (d, a, α, θ) for
@@ -85,7 +100,9 @@ good heuristic exists, sample it.
 - **Manipulability (Yoshikawa)** — √det(J Jᵀ), the volume of the velocity
   ellipsoid. Zero exactly at a singularity.
 - **Condition number** — σ_max / σ_min of the Jacobian. How far from a sphere the
-  velocity ellipsoid is; the figure that predicts a joint-speed blow-up.
+  velocity ellipsoid is. Both it and Yoshikawa's measure are scalar proxies
+  for something directional, and they can disagree; see ADR-007. Where the
+  direction of travel is known, solve for the joint speeds instead.
 - **Configuration space** — the space of joint values. A planner searches here,
   not in the workspace.
 - **Wrench** — a force and moment packed into one six-vector. Jᵀ maps a wrench
