@@ -63,3 +63,51 @@ one.
 - The search covered `shoulder_pan = 0` and `wrist_3 = 0`. Both rotate about an
   axis that leaves the measure unchanged for a symmetric tool, so widening the
   sweep over them would not have found anything better.
+
+## Amendment, 2026-12-25
+
+Three statements above are incomplete or unexplained. They are corrected here
+rather than edited in place, because this file is a record of a decision and
+the decision itself still stands.
+
+**The boot configuration is not only a wrist singularity.** The text says
+specifically a wrist singularity, on the grounds that `wrist_2_joint` is axis 5
+and sits at zero, which is the course's condition for one. That is true. It is
+also, at the same time, an elbow singularity, since `elbow_joint` is zero and
+the arm is straight, which is the course's condition for that.
+
+Measured on the exact pose, four of the six joint axes are mutually parallel
+and the remaining two are parallel to each other, so six joints span two
+directions:
+
+```
+axis 1: [0, 0, 1]      axis 4: [0, -1, 0]
+axis 2: [0, -1, 0]     axis 5: [0, 0, 1]
+axis 3: [0, -1, 0]     axis 6: [0, -1, 0]
+```
+
+The Jacobian's rank there is **3 of 6**. Three degrees of freedom are lost, not
+one. For comparison, the wrist singularity alone costs rank 5 and the elbow
+singularity alone costs rank 4.
+
+**The condition number of 2.1e11 was recorded without explanation.** A true
+singularity has an infinite condition number, so a large finite one needs
+accounting for. The reason is in the stock description rather than in the
+measurement. `ur_gz.ros2_control.xacro` sets the initial positions to `-1.57`,
+which is pi/2 rounded to two decimals. The difference is 0.0008 rad, or
+**0.0456 degrees**. The robot does not boot in the singularity; it boots a
+twentieth of a degree away from it. That is close enough for the determinant to
+vanish to five places and far enough for the condition number to stay finite.
+
+**The tool pose omits 133 mm.** The line reading `0.600 m in front of the base,
+0.342 m up` is right about both numbers and silent about the third. The tool is
+also **0.133 m to the side**, which is exactly `d4` in the UR5e's DH table, the
+wrist offset.
+
+This is a property of the robot and not a fault in the pose. A UR5e with
+`shoulder_pan_joint` at zero cannot place its tool on the base's own plane. The
+workpiece sits at y equal to zero, so every approach has included a lateral
+move that this document never mentioned.
+
+The pose itself, its manipulability of 0.10321 and its condition number of
+8.69, are unchanged and still measured correctly.

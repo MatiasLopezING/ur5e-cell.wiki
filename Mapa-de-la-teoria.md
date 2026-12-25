@@ -25,7 +25,9 @@ de clase.
 | 15 | Cinemática diferencial, el Jacobiano | `geometricJacobian` |
 | 15 | Singularidades: de brazo, de muñeca, de codo | `yoshikawa`, `conditionNumber` y los tests `Singularities` |
 | 15 | Elipsoide de manipulabilidad, medida de Yoshikawa | `yoshikawa`; lo publica `manipulability_node` |
-| 15 | Inversa amortiguada y pseudo-inversa cerca de una singularidad | Lo que hacen por dentro los solvers de IK de MoveIt; el motivo para mirar `conditionNumber` |
+| 15 | Inversa amortiguada y pseudo-inversa cerca de una singularidad | Lo que hacen por dentro los solvers de IK de MoveIt; consideradas y deliberadamente no usadas a nivel de celda, ver ADR-009 |
+| 15 | Carga nominal, pieza mas herramienta | Presupuestada en la auditoria en 0,575 kg de los 5 kg del UR5e |
+| 15 | Wrenches, y la transpuesta del Jacobiano que los lleva a torques | Sin implementar; calculada a mano en la auditoria |
 | 15 | Resolved-rate motion control | MoveIt Servo, accesible por el argumento `launch_servo` |
 | 3 | Camino versus trayectoria | `AddTimeOptimalParameterization`: OMPL devuelve el camino, el adaptador le pone tiempo |
 | 7 | Hojas de ruta probabilísticas, PRM con A* | RRTConnect: la misma familia de muestreo, sobre el espacio de configuración en vez de un plano de planta |
@@ -47,13 +49,37 @@ Medido en la configuración en la que `gz_ros2_control` arranca el brazo:
 | la misma, con `wrist_2` en -90° | 0,100345 | 0,100345 | 10,4 |
 | pose de home (ADR-005) | 0,103207 | 0,103207 | 8,69 |
 | brazo estirado, codo en 0 | 0,000000 | 0,000000 | > 1e8 |
+| arranque en exactamente -π/2 en vez de -1,57 | 0,000000 | 0,000000 | infinito, rango 3 de 6 |
 
-La clase 15 nombra la causa: una singularidad de muñeca es la configuración
-donde se alinean los ejes 4 y 6, que es el eje 5 en cero. En un UR el eje 5 es
-`wrist_2_joint`, y arranca en cero. Mover esa sola articulación y nada más lleva
-la medida de cero a 0,100.
+La clase 15 nombra tres tipos de singularidad, y la pose de arranque es dos de
+ellas a la vez. Una singularidad de muñeca es la configuración donde se alinean
+los ejes 4 y 6, que es el eje 5 en cero; en un UR el eje 5 es `wrist_2_joint`, y
+arranca en cero. Una singularidad de codo es el brazo estirado, que es
+`elbow_joint` en cero, y también arranca en cero. La cuarta fila de la tabla
+mide esa segunda por separado. La primera fila tiene las dos.
 
-El ADR-005 registra qué hace la celda al respecto.
+Dos a la vez cuestan más que cualquiera de las dos sola. En la pose exacta,
+cuatro de los seis ejes articulares son mutuamente paralelos y los dos restantes
+son paralelos entre sí, así que seis articulaciones abarcan dos direcciones y el
+rango del Jacobiano cae a 3 de 6. Se pierden tres grados de libertad
+cartesianos, no uno. La singularidad de muñeca sola cuesta rango 5; la de codo
+sola cuesta rango 4.
+
+Mover `wrist_2` sola lleva la medida de cero a 0,100, lo que parece una cura
+completa y no lo es. Levanta la degeneración de muñeca y deja la de codo, que es
+el motivo por el que la pose de home que eligió el ADR-005 mueve también el
+codo.
+
+El número de condición de la primera fila es grande y finito donde una
+singularidad verdadera daría infinito. El motivo no está en la medición sino en
+la descripción de fábrica: sus posiciones iniciales son `-1,57`, que es π/2
+redondeado a dos decimales. El brazo arranca a **0,0456 grados** de la
+singularidad, lo bastante cerca para que el determinante se anule con seis
+decimales y lo bastante lejos para que el número de condición quede finito.
+
+El ADR-005 registra qué hace la celda al respecto, y su enmienda del 2026-12-25
+lleva estas correcciones. El ADR-009 registra por qué la celda se niega cerca de
+una singularidad en vez de amortiguar a través de ella.
 
 ### 2. El espacio de configuración decide un parámetro de producción
 

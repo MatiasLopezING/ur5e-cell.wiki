@@ -25,7 +25,9 @@ numbers.
 | 15 | Differential kinematics, the Jacobian | `geometricJacobian` |
 | 15 | Singularities: arm, wrist, elbow | `yoshikawa`, `conditionNumber`, and the `Singularities` tests |
 | 15 | Manipulability ellipsoid, Yoshikawa's measure | `yoshikawa`; published by `manipulability_node` |
-| 15 | Damped and pseudo-inverse near a singularity | What MoveIt's IK solvers do internally; the reason `conditionNumber` is worth watching |
+| 15 | Damped and pseudo-inverse near a singularity | What MoveIt's IK solvers do internally; considered and deliberately not used at cell level, see ADR-009 |
+| 15 | Rated load, part plus tool | Budgeted in the course audit at 0.575 kg of the UR5e's 5 kg |
+| 15 | Wrenches, and J transpose mapping them to joint torques | Not implemented; computed by hand in the course audit |
 | 15 | Resolved-rate motion control | MoveIt Servo, reachable through the `launch_servo` argument |
 | 3 | Path versus trajectory | `AddTimeOptimalParameterization`: OMPL returns the path, the adapter gives it timing |
 | 7 | Probabilistic roadmaps, PRM with A* | RRTConnect — the same sampling family, applied to configuration space rather than a floor plan |
@@ -47,13 +49,35 @@ Measured at the configuration `gz_ros2_control` starts the arm in:
 | same, `wrist_2` moved to -90° | 0.100345 | 0.100345 | 10.4 |
 | home pose (ADR-005) | 0.103207 | 0.103207 | 8.69 |
 | arm straight, elbow at 0 | 0.000000 | 0.000000 | > 1e8 |
+| boot at exactly -π/2 rather than -1.57 | 0.000000 | 0.000000 | infinite, rank 3 of 6 |
 
-Class 15 names the cause: a wrist singularity is the configuration where axes 4
-and 6 line up, which is axis 5 at zero. On a UR, axis 5 is `wrist_2_joint`, and
-it boots at zero. Moving that one joint and nothing else takes the measure from
-zero to 0.100.
+Class 15 names three kinds of singularity, and the boot pose is two of them at
+once. A wrist singularity is the configuration where axes 4 and 6 line up,
+which is axis 5 at zero; on a UR axis 5 is `wrist_2_joint`, and it boots at
+zero. An elbow singularity is the arm straight, which is `elbow_joint` at zero,
+and it boots at zero too. The fourth row of the table measures that second one
+on its own. The first row has both.
 
-ADR-005 records what the cell does about it.
+Two at once cost more than either alone. At the exact pose, four of the six
+joint axes are mutually parallel and the remaining two are parallel to each
+other, so six joints span two directions and the Jacobian's rank falls to 3 of
+6. Three Cartesian degrees of freedom are gone, not one. The wrist singularity
+alone costs rank 5; the elbow singularity alone costs rank 4.
+
+Moving `wrist_2` alone takes the measure from zero to 0.100, which looks like a
+complete cure and is not. It lifts the wrist degeneracy and leaves the elbow
+one, which is why the home pose ADR-005 chose moves the elbow as well.
+
+The condition number in the first row is large and finite where a true
+singularity would give an infinite one. The reason is not the measurement but
+the stock description: its initial positions are `-1.57`, which is π/2 rounded
+to two decimals. The arm boots **0.0456 degrees** away from the singularity,
+close enough for the determinant to vanish to six places and far enough for the
+condition number to stay finite.
+
+ADR-005 records what the cell does about it, and its amendment of 2026-12-25
+carries these corrections. ADR-009 records why the cell refuses near a
+singularity rather than damping through it.
 
 ### 2. Configuration space decides a production parameter
 

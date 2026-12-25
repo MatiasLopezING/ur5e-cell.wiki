@@ -21,6 +21,30 @@ backend is a launch argument, not a code change. That property is the product:
 it is what lets the same application be tested in three places, and it is how a
 real robot driver is structured.
 
+## What kind of architecture this is
+
+Class 6 of the course sorts control architectures by how the three primitives,
+SENSE, PLAN and ACT, relate to one another. A hierarchical architecture runs
+them in that order. A reactive one runs SENSE-ACT with no plan at all, in
+behaviours that fire on stimuli and run asynchronously. A hybrid puts a
+deliberative layer over a reactive one.
+
+This cell is purely hierarchical and deliberative, under what the course calls
+a closed-world assumption. The workpiece's pose is configured rather than
+perceived. Every motion is planned in full before any part of it executes.
+Nothing reacts to anything.
+
+The course also names that paradigm's weakness, which is that everything has to
+pass through a plan and so the world model has to be right for every change.
+That is exactly this cell's exposure. The single `CONTROL_FAILED` observed so
+far was a symptom of it: an execution that diverged from its plan, with no
+reactive layer underneath to catch the divergence and nothing to do but report
+it.
+
+Milestone 6 adds perception, which is what would make this hybrid rather than
+hierarchical. Until then the limitation is the shape of the design and not a
+defect in it, and it is worth naming so that it reads as a choice.
+
 ## Why `FollowJointTrajectory`
 
 It is the interface the vendor drivers for ABB, UR and Fanuc all speak, the one
