@@ -2,6 +2,53 @@
 
 Newest first. One entry per session: what moved, what broke, what was decided.
 
+## 2026-12-25, night — Two audits
+
+The day ended by checking the work rather than adding to it. Two audits, one
+against the course and one against the repository, both written up in the wiki.
+
+**Against the course.** The cell's kinematics were reimplemented independently
+in NumPy and reproduced the C++ node exactly, which is what made the rest of
+the audit worth trusting. Most of the core holds up: DH, the Jacobian, both of
+the manipulability measures class 15 names, resolved-rate motion control, and
+the path-against-trajectory distinction from class 3. The course even confirms,
+on its own, the correction made earlier to the claim that the condition number
+predicts a joint-speed blow-up.
+
+Three things changed. The boot configuration had been recorded as a wrist
+singularity; it is a wrist **and** an elbow singularity at once, and at the
+exact pose four of six joint axes are mutually parallel, so the Jacobian's rank
+falls to 3 of 6 rather than 5. The condition number measured there was large
+and finite where a singularity gives an infinite one, and the reason turned out
+to be that the stock initial positions are `-1.57`, which is pi/2 rounded, so
+the arm boots 0.0456 degrees away from the singularity instead of in it. And
+ADR-005's description of the home pose omitted 133 mm of lateral offset, which
+is exactly `d4`, the UR's wrist offset.
+
+Three gaps were filled or named. The payload was budgeted for the first time,
+0.575 kg of the UR5e's 5 kg. The joint torques were computed through the
+transpose of the Jacobian, which class 15 teaches and the project had never
+used; the worst joint carries 2.21 % of its limit. And ADR-009 now records why
+this cell refuses near a singularity rather than damping through it, which the
+course lists as the standard remedy.
+
+**Against the repository.** Dependencies match imports exactly, there is no
+dead configuration, all ten pure modules are tested and the launch tests cover
+every launch file by globbing the directory rather than listing it.
+
+What it found: `cell_moveit_config` was written and never integrated, so the
+gripper is invisible to the planner. `task.py` is an orphan, tested but run by
+nothing, with no HOME step and a docstring pointing at a file that does not
+exist. The planning scene and Gazebo disagree in both directions, since the
+wall obstacle exists only in the planner and only the approach puts the
+workpiece in the scene. A quarter of the descent node is a copy of the approach
+node, which is why the `_spin_for` bug had to be fixed twice. And the README
+stopped being true around milestone 3.
+
+Closing the day: `cell_moveit_config` integrated, the orphan docstring
+corrected, and the rest of the findings queued in the project audit page in
+priority order.
+
 ## 2026-12-25, evening — The gripper
 
 The cell got a gripper, and with it the first thing in the project that can
