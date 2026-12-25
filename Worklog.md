@@ -2,6 +2,43 @@
 
 Newest first. One entry per session: what moved, what broke, what was decided.
 
+## 2026-12-25, evening — The gripper
+
+The cell got a gripper, and with it the first thing in the project that can
+hold something.
+
+It is a parallel-jaw gripper of our own rather than a Robotiq 2F-85, for two
+reasons that turned out to be independent: `ros2_robotiq_gripper` has no Jazzy
+release, and the 2F-85's four-bar linkage is a closed kinematic chain that
+`ros2_control` cannot represent without approximating it. ADR-008 has the
+reasoning.
+
+The open risk going in was whether a `mimic` joint would work under DART, which
+is Harmonic's default physics engine and does not support mimic constraints.
+It does work: `gz_ros2_control` drives the follower at the plugin level, and
+both fingers read 0.0100 against a command of 0.010, a difference of 0.00 mm.
+No engine change was needed. The bullet-featherstone fallback stays documented
+in case that changes.
+
+Writing a top-level description had a consequence worth more than the gripper
+itself. The arm's `initial_positions` became ours to set, so **the cell no
+longer boots into the wrist singularity** diagnosed back in ADR-005 at a
+Yoshikawa index of 0.00000 and a condition number of 2.1e11.
+
+Two afternoons' worth of traps got turned into build failures. A colon followed
+by a space inside an XML comment makes `launch_ros` fail to read the expanded
+URDF as a node parameter, with an error that names the parameter and never the
+comment. A double hyphen inside an XML comment is illegal outright.
+`cell_description` now checks every description on every build for both, plus
+well-formed XML and the same YAML sniff that launch performs.
+
+Not done yet: the cell cannot grasp. The stock MoveIt configuration has never
+heard of the gripper's links, so it has no collision matrix for them and would
+plan the fingers through the workpiece. The cell needs its own SRDF, and with
+it the planning tip moves from `tool0` to `grasp_link`, 60 mm beyond the
+flange, which re-aims the approach and the descent at the centre of the
+workpiece rather than its top face.
+
 ## 2026-12-25 (later) — The workpiece, and the first Cartesian goal
 
 The approach is the first motion commanded as a pose rather than a set of joint

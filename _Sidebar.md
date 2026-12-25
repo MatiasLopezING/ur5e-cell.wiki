@@ -17,6 +17,7 @@
 - [ADR-005 Home pose](ADR-005-Home-pose)
 - [ADR-006 Commanding MoveIt](ADR-006-Commanding-MoveIt)
 - [ADR-007 Where the workpiece goes](ADR-007-Where-the-workpiece-goes)
+- [ADR-008 The gripper](ADR-008-The-gripper)
 
 ---
 
@@ -32,3 +33,4 @@
 - [ADR-005 Pose de home](ADR-005-Home-pose-ES)
 - [ADR-006 Comandar MoveIt](ADR-006-Commanding-MoveIt-ES)
 - [ADR-007 Dónde va la pieza](ADR-007-Where-the-workpiece-goes-ES)
+- [ADR-008 La pinza](ADR-008-The-gripper-ES)
