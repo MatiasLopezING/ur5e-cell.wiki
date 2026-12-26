@@ -2,6 +2,81 @@
 
 Newest first. One entry per session: what moved, what broke, what was decided.
 
+## 2026-12-25, late night — The lift
+
+The cube left the table, which means the cell now does the first half of a pick
+and place with physics underneath it rather than only inside the planner.
+
+**Attaching before lifting.** MoveIt was read before anything was written. In
+`planning_scene.cpp`, `processAttachedCollisionObjectMsg` with `ADD` and empty
+primitives looks the object up in the world, takes its shapes, computes its
+pose relative to the link from the robot state it is reporting at that moment,
+and removes it from the world itself. So the message carries no geometry and no
+pose: supplying either would mean computing that transform here, from a pose
+this cell assumes, instead of the one the robot reports. The gripper links go
+in `touch_links`, because once the cube is part of the robot the closed fingers
+would otherwise read as a self-collision.
+
+**One line, travelled in either direction.** The lift is the same straight
+Cartesian path as the descent, so `Descent` became `StraightLine`,
+`is_vertical` stopped caring about direction, and `_descend` and `_lift` are
+now two lines each calling the same `_straight`. Duplicating that geometry
+would have repeated the mistake the audit found between the approach and
+descent nodes.
+
+**The measurement.** Run twice, headless, with the cube's pose read from Gazebo
+rather than from the planner — the planner believes the cube is held from the
+moment it is attached and would report success either way.
+
+| | before | after `LIFT` |
+|---|---|---|
+| cube z | 0.024999 | 0.124996 |
+| cube x | 0.600000 | 0.600017 |
+| cube y | -0.000000 | 0.001999 |
+| cube roll, pitch, yaw | 0, 0, 0 | 1e-6, 0, 0 |
+
+The cube rose 99.997 mm against the 100 mm asked for. `grasp_link` finished at
+z = 0.160 and the cube's centre at 0.124996, a gap of 35.004 mm, which is the
+designed distance between the tool centre point and the centre of a grasped
+cube — unchanged by the lift to within four micrometres. The cube is held, not
+resting on anything and not merely tracked by the planner. The only physical
+slip is 2.0 mm sideways in y.
+
+**A prediction that was wrong.** This step was chosen because either outcome
+was useful: a cube that stayed in the jaws closes the first half of the cycle,
+and a cube that slipped would have been the first hard number behind milestone
+7's thesis that DART's contact is not good enough for grasping. It held 125 g
+without complaint. The argument for the MuJoCo backend will have to be made
+from something else.
+
+**An accidental proof.** Running the sequence twice in a row fails the second
+time, at `LOCATE`, saying the planning scene does not hold the workpiece. That
+is exactly what MoveIt's source says should happen, since attaching removed the
+object from the world. The failure confirms the attach worked — and it is also
+a real gap: there is no way to reset the cell between runs, and the error's
+advice to run `scene_builder` does not help, because the object is not lost but
+attached.
+
+**Gazebo's window.** It opened as a tiny frame titled `[WARN:COPY MODE]`, then
+stopped appearing at all, while RViz rendered normally at OpenGL 4.5. Two
+things were changed together — `~/.gz/sim/8/gui.config` was deleted, and the
+window was started separately with `gz sim -g` against a headless server — and
+the window came back. Which of the two fixed it is not known, and is recorded
+here as not known. The split is worth keeping either way: a window that dies
+now costs a window rather than a run. The development-environment page has the
+procedure.
+
+Two things learned the expensive way. `colcon build` with `--symlink-install`
+while the simulation is running replaces files underneath a live process and
+takes Gazebo down with it, leaving orphan processes that make the next launch
+fail. And Gazebo writes its screenshots to `~/.gz/gui/pictures/`, not
+`~/.gz/sim/pictures/`.
+
+**Still open.** `TRANSFER`, `RELEASE` and `RETREAT`; a reset that detaches the
+workpiece and puts it back in the world; and `move_group` segfaulting on Ctrl+C
+inside `CallbackGroup::~CallbackGroup()` during teardown, after the work is
+done and with no effect on any result.
+
 ## 2026-12-25, night — Two audits
 
 The day ended by checking the work rather than adding to it. Two audits, one

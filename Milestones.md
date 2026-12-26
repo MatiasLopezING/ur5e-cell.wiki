@@ -33,6 +33,13 @@ rejected with a reason rather than silently clamped.
 The pick-and-place sequence driving the arm end to end, with the object pose
 hard-coded for now.
 
+Running so far: `HOME`, `LOCATE`, `APPROACH`, `DESCEND`, `GRASP`, `LIFT`. The
+cube leaves the table and stays in the jaws, measured against Gazebo rather
+than against the planner; the numbers are in the worklog entry for the night of
+25 December. Missing: `TRANSFER`, `RELEASE`, `RETREAT`, and a reset, since
+attaching the workpiece removes it from the planner's world and a second run
+then refuses to start.
+
 **Done when:** a full cycle completes, and killing the plan mid-way leaves the
 task in `FAILED` with a readable reason instead of a stuck arm.
 

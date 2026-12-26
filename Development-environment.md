@@ -107,6 +107,35 @@ source install/setup.bash
 Open it in VS Code with `code .` from that terminal; the Remote WSL extension
 connects on its own.
 
+## 6 · Gazebo with its window detached
+
+The server and the window are separate processes, and keeping them separate is
+worth the extra terminal. Start the cell with no window:
+
+```
+ros2 launch cell_bringup cell_gazebo.launch.py gazebo_gui:=false
+```
+
+Physics runs regardless. The server is launched with `-r`, so `/clock` advances
+with no window attached and the whole sequence can be run and measured
+headless. Attach a window to the running server whenever one is wanted:
+
+```
+gz sim -g --force-version 8
+```
+
+A window that dies then costs a window, not the run. On a machine with no GPU
+that is the difference between losing a measurement and losing nothing.
+
+**Never build while the simulation is running.** `--symlink-install` points the
+installed files at the source tree, so `colcon build` replaces files underneath
+a live process and takes Gazebo down with it, usually leaving orphan `gz sim`
+processes that make the next launch fail. Stop everything first.
+
+Screenshots taken from the window land in `~/.gz/gui/pictures/`, with colons in
+their names. Rename them when copying to a Windows folder, since colons are not
+valid there.
+
 ## Troubleshooting
 
 | Symptom | Cause, almost always | Fix |
@@ -117,4 +146,7 @@ connects on its own.
 | `colcon build` takes forever | Workspace is under `/mnt/c/` | Move it to `~/dev/` |
 | Dependency conflict on `ros-dev-tools` | `noble-updates` or `noble-backports` missing | Section 2 |
 | Gazebo renders black or at a few frames per second | Software rendering under WSL | Lower the quality, or run with `gazebo_gui:=false` and watch in RViz |
+| Gazebo's window opens tiny, titled `[WARN:COPY MODE]` | Window geometry saved during an unclean exit, compounded by WSLg copying frames in software | `rm ~/.gz/sim/8/gui.config`, and start the window separately as in section 6 |
+| Gazebo does not appear, or the next launch hangs | Orphan processes from an earlier run | `pkill -9 -f "gz sim"; pkill -9 -f ruby`, then confirm with `ps aux \| grep gz` |
+| Gazebo dies in the middle of a session | `colcon build` was run while it was live | Section 6 |
 | Forgotten sudo password in WSL | WSL never asks for it on entry | From PowerShell: `wsl -d Ubuntu-24.04 -u root`, then `passwd <user>` |
